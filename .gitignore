@@ -1,0 +1,32 @@
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Python / Virtual Envs
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Node / Web
+node_modules/
+dist/
+.build/
+
+# Android
+.gradle/
+build/
+app/build/
+*.apk
+*.aar
+
+# Secrets & Environment
+.env
+.env.local
+*.pem
