@@ -4,17 +4,17 @@
 
 _Offline-first emergency communication and response coordination_
 
-Version 1.0 • 14 August 2026
+Version 2.0 • 15 August 2026
 
-# 1\. Executive Summary
+# 1. Executive Summary
 
 Sahay is a smartphone-based emergency communication and response coordination system designed for situations in which conventional cellular or internet communication is unavailable, overloaded, or partitioned. Its defining capability is not simply an SOS button: Sahay is designed to move structured emergency information through nearby participating smartphones using opportunistic, store-carry-forward communication, while synchronising with an internet-connected gateway when connectivity becomes available.
 
-The product has two operating planes. The field plane runs on Android smartphones and performs local discovery, peer-to-peer message exchange, offline incident handling, local routing/forwarding, and responder workflows. The coordination plane is a Python/FastAPI backend with a web-based command dashboard. The backend is useful when any gateway reaches the internet, but the core emergency workflow must continue when it cannot.
+The product has two operating planes. The field plane runs on Android smartphones and performs local discovery, peer-to-peer message exchange, offline incident handling, local routing/forwarding, and signed responder workflows. The coordination plane is a Python/FastAPI backend with a web-based command dashboard powered by PostgreSQL/PostGIS and Supabase Realtime. The backend is useful when any gateway reaches the internet, but the core emergency workflow must continue when it cannot.
 
 **Core principle:** The network must degrade gracefully. Losing the internet must reduce central visibility, not make the emergency application useless.
 
-# 2\. Problem Statement
+# 2. Problem Statement
 
 During disasters, accidents, floods, earthquakes, large public incidents, infrastructure failures, or network congestion, people may be unable to call emergency services or use cloud-dependent applications. A conventional mobile app that sends an SOS to a central server fails precisely when connectivity is most needed.
 
@@ -26,264 +26,143 @@ Sahay addresses five connected problems:
 - Multiple responders can independently travel to the same incident, causing duplicate dispatch and wasted resources.
 - Command teams need a live operational picture, including incidents, responder status, hazards, resources, and network partitions.
 
-# 3\. Product Vision
+# 3. Product Vision
 
-Build a resilient emergency communication layer that can operate as a local mesh of ordinary smartphones, carry structured incident information across disconnected areas, and reconnect with central coordination when an internet gateway is available.
+Build a resilient emergency communication layer that can operate as a local mesh of ordinary smartphones, carry structured incident information across disconnected areas, and reconnect with central coordination when an opportunistic internet gateway is available.
 
 - Offline-first by architecture, not as an afterthought.
 - Structured emergency data over free-form chat.
 - Store-carry-forward delivery for disconnected environments.
 - Local autonomy at the edge with eventual central synchronisation.
-- Responder coordination that prevents duplicate dispatch.
+- Signed offline responder coordination that prevents duplicate dispatch.
 - Minimal user interaction during high-stress situations.
 - Auditable event history for every incident and state transition.
 
-# 4\. Goals and Non-Goals
+# 4. Goals and Non-Goals
 
-| **Goals**                                                                   | **Non-Goals**                                                 |
-| --------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| Create and propagate emergency SOS incidents without internet.              | Replace government emergency services.                        |
-| Support opportunistic multi-hop forwarding between smartphones.             | Guarantee delivery when no viable physical path exists.       |
-| Provide responder claiming, status and duplicate-dispatch prevention.       | Provide professional-grade radio hardware.                    |
-| Provide offline maps, incident guidance and local operational state.        | Act as a general-purpose social network.                      |
-| Synchronise local state with a FastAPI backend when a gateway is available. | Depend on a permanent cloud connection.                       |
-| Provide a command dashboard for incident and resource coordination.         | Promise life-saving outcomes or deterministic response times. |
+| **Goals** | **Non-Goals** |
+| --- | --- |
+| Create and propagate emergency SOS incidents without internet. | Replace government emergency services. |
+| Support opportunistic multi-hop forwarding between smartphones using BLE baseline + optional Wi-Fi. | Guarantee delivery when no physical path exists. |
+| Provide responder claiming, status and duplicate-dispatch prevention offline. | Provide professional-grade radio hardware. |
+| Support opportunistic gateway discovery (any connected node acts as gateway). | Act as a general-purpose social network. |
+| Synchronise local state with a FastAPI backend when an opportunistic gateway is available. | Depend on a permanent cloud or gateway infrastructure. |
+| Provide a command dashboard with PostGIS spatial clustering for incident and resource coordination. | Promise life-saving outcomes or deterministic response times. |
+| **V2 Deferred:** Full offline vector tiles/maps and comprehensive offline first-aid manuals. | Force V2 features (offline vector maps, detailed survival manuals) into V1. |
 
-# 5\. Target Users
+# 5. Target Users
 
-| **Persona**            | **Need**                                     | **Primary capabilities**                                    |
-| ---------------------- | -------------------------------------------- | ----------------------------------------------------------- |
-| Victim / Citizen       | Report an emergency with minimal effort.     | SOS, incident details, status, offline guidance.            |
-| Volunteer Responder    | Discover and act on nearby incidents.        | Incident inbox, claim, navigation, status updates.          |
-| Professional Responder | Coordinate multiple incidents and resources. | Priority queue, assignment, team status, incident timeline. |
-| Incident Commander     | Maintain operational awareness.              | Dashboard, map, resources, hazards, dispatch control.       |
-| System Administrator   | Maintain the platform.                       | Users, roles, devices, gateways, audit logs, health.        |
+| **Persona** | **Need** | **Primary capabilities** |
+| --- | --- | --- |
+| Victim / Citizen | Report an emergency with minimal effort. | SOS, questionnaire updates, delivery ACK status viewer. |
+| Volunteer Responder | Discover and act on nearby incidents while offline. | Incident inbox, signed offline claims, responder status, offline coordinates. |
+| Professional Responder | Coordinate multiple incidents and resources. | Priority queue, assignment, capability tags, incident timeline. |
+| Incident Commander | Maintain operational awareness. | Dashboard, PostGIS spatial clustering, P0/P1 overrides, hazards, resource allocation. |
+| System Administrator | Maintain the platform. | Users, roles, devices, opportunistic gateways, audit logs, platform health. |
 
-# 6\. Core User Journeys
+# 6. Core User Journeys
 
 ## 6.1 Victim SOS - Connected
 
 1. User opens Sahay and taps SOS.
-2. App captures timestamp, approximate location if available, incident type, severity and optional victim count/condition.
-3. Incident receives a globally unique incident ID and a local device sequence number.
-4. If internet is available, the event is uploaded to FastAPI.
-5. Backend validates, stores and broadcasts the incident to authorised responders/command users.
-6. User sees a clear acknowledgement state: Created → Received → Assigned → Responding → Resolved.
+2. App generates a unique `incident_id` and commits locally in <1 second.
+3. If connected, the SOS event is sent directly to FastAPI backend and persisted into Supabase.
+4. User completes optional questionnaire post-SOS, generating `QUESTIONNAIRE_UPDATED` events linked to the same `incident_id`.
+5. User sees clear delivery acknowledgement progression: `SOS_CREATED` $\rightarrow$ `SERVER_RECEIVED` $\rightarrow$ `COMMAND_CENTER_ACKNOWLEDGED`.
 
 ## 6.2 Victim SOS - Offline
 
 1. User creates an SOS while offline.
-2. Incident is committed to the local encrypted database before any network transmission is attempted.
-3. The device enters forwarding mode and exchanges pending messages with eligible nearby Sahay peers.
-4. A peer stores the message and later forwards it to another peer or an internet gateway.
-5. The gateway uploads the incident to FastAPI and receives acknowledgement.
-6. Acknowledgement propagates back through the opportunistic network when a route becomes available.
+2. Incident is committed to local Room DB instantly (< 1s) under a unique `incident_id`.
+3. The device enters DTN forwarding mode over BLE (or Wi-Fi where available).
+4. Nearby Sahay field nodes store and carry the bundle until reaching an opportunistic gateway node.
+5. The opportunistic gateway uploads the bundle to FastAPI `/v1/sync/push`.
+6. FastAPI stores the incident in PostGIS PostgreSQL and generates a server delivery ACK.
+7. Delivery ACKs propagate back through the mesh to notify the originating victim device.
 
-## 6.3 Responder Claim and Duplicate Prevention
+## 6.3 Responder Claim and Signed Offline Actions
 
-1. Responder receives an incident with priority, location, type and current assignment state.
-2. Responder requests a claim.
-3. When connected to the backend, the claim is atomically accepted or rejected.
-4. When disconnected, the responder creates a signed claim intent locally; conflict resolution occurs during synchronisation.
-5. The incident state changes to Assigned/Responding once a valid assignment wins.
-6. Other responders see the assignment when they receive the updated state, reducing duplicate dispatch.
+1. Responder receives an incident with location coordinates, severity, type, and current state.
+2. Responder claims the incident.
+3. When online, the claim is atomically validated by FastAPI/Supabase.
+4. When offline, the responder generates a cryptographically signed claim intent (`Available`, `Assigned`, `En Route`, `On Scene`, `Resolved`) using their registered device key.
+5. Signed offline actions sync upon gateway reachability and are reconciled deterministically by FastAPI.
 
-# 7\. Functional Requirements
+# 7. Functional Requirements
 
-| **ID** | **Requirement**         | **Description**                                                                                                               |
-| ------ | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| FR-001 | SOS creation            | User shall create an emergency incident in a maximum of a few deliberate interactions.                                        |
-| FR-002 | Structured incident     | Incident shall contain type, severity, timestamp, location quality, victim count/condition and optional notes/media metadata. |
-| FR-003 | Offline persistence     | Incidents shall be stored locally before transmission.                                                                        |
-| FR-004 | Peer discovery          | Field devices shall discover nearby Sahay peers using supported phone-to-phone transports.                                    |
-| FR-005 | Message exchange        | Peers shall exchange authenticated, deduplicated messages.                                                                    |
-| FR-006 | Store-carry-forward     | A device shall retain undelivered messages and retry when an eligible peer appears.                                           |
-| FR-007 | TTL                     | Every forwarded message shall have an expiry/TTL to prevent indefinite propagation.                                           |
-| FR-008 | Deduplication           | Devices shall recognise previously seen message IDs and avoid redundant processing.                                           |
-| FR-009 | Priority                | Emergency messages shall have priority over routine telemetry.                                                                |
-| FR-010 | Responder claim         | Authorised responders shall be able to claim incidents.                                                                       |
-| FR-011 | Assignment conflict     | The system shall resolve conflicting claims deterministically.                                                                |
-| FR-012 | Responder status        | Responder shall publish statuses such as Available, Assigned, En Route, On Scene and Unavailable.                             |
-| FR-013 | Incident timeline       | Every significant incident state change shall be recorded.                                                                    |
-| FR-014 | Offline guidance        | The app shall expose preloaded emergency guidance without requiring internet.                                                 |
-| FR-015 | Hazards                 | Authorised users shall create and propagate hazard reports.                                                                   |
-| FR-016 | Resources               | Command users shall manage resources and availability.                                                                        |
-| FR-017 | Gateway sync            | A connected gateway shall synchronise local events with FastAPI.                                                              |
-| FR-018 | Conflict reconciliation | Backend shall reconcile duplicate/out-of-order events using event IDs, versions and timestamps.                               |
-| FR-019 | Dashboard               | Command users shall see incidents, responders, hazards and network status.                                                    |
-| FR-020 | Audit                   | Security-sensitive actions shall be auditable.                                                                                |
+| **ID** | **Requirement** | **Description** |
+| --- | --- | --- |
+| FR-001 | Instant SOS creation | User shall create an emergency SOS in a single tap; local Room DB commit in < 1 second. |
+| FR-002 | Structured incident & questionnaire | SOS generates `incident_id`; questionnaire post-SOS generates update events (`QUESTIONNAIRE_UPDATED`) linked to existing `incident_id`. |
+| FR-003 | Opportunistic Gateway Model | Any connected Android node shall advertise gateway availability over BLE and forward queued bundles to FastAPI. |
+| FR-004 | Peer discovery & Multi-transport | Field devices shall discover peers using BLE as baseline, using Wi-Fi for bulk transfer when available. |
+| FR-005 | Message exchange & Deduplication | Peers shall exchange authenticated messages and recognize previously processed message IDs. |
+| FR-006 | Store-carry-forward | Devices shall retain undelivered messages until server ACK receipt, TTL expiry, or storage purge. |
+| FR-007 | Incident Active Lifetime | Default active incident lifetime of 36 hours before transitioning to `EXPIRED`. |
+| FR-008 | Delivery Acknowledgements | Server ACKs shall propagate backwards through the DTN mesh to notify originating sender. |
+| FR-009 | Battery-Aware Operating Modes | Adaptive scanning and duty cycling (`NORMAL`, `LOW BATTERY`, `CRITICAL BATTERY`, `EXTREME BATTERY`). |
+| FR-010 | Signed Responder Claims | Responders shall create signed offline claim intents (`Assigned`, `En Route`, `On Scene`, `Resolved`). |
+| FR-011 | Deterministic Conflict Resolution | Backend shall reconcile conflicting offline claims using signed timestamps, sequence numbers, and rules. |
+| FR-012 | PostGIS Spatial Engine | Central database shall use PostGIS `geography` for spatial radius queries, proximity searches, and grouping. |
+| FR-013 | Spatial Incident Clustering | Command UI shall group nearby incidents (~100m proximity threshold) without merging underlying incident identities. |
+| FR-014 | False SOS Cancellation | Users can cancel false SOS reports via an explicit `SOS_CANCELLED` event, preserving auditable record. |
+| FR-015 | Capability-Based Dispatch | Match responder unit capabilities (`Medical`, `Trauma`, `Fire`, `Search & Rescue`, `Transport`) against incident needs. |
+| FR-016 | V2 Defers | Full offline vector tile maps and comprehensive offline first-aid manuals are explicitly deferred to V2. |
 
-# 8\. Incident Data Model
+# 8. Incident Data Model
 
-| **Field**        | **Purpose**                                                                  | **Required** |
-| ---------------- | ---------------------------------------------------------------------------- | ------------ |
-| incident_id      | Globally unique identifier                                                   | Yes          |
-| origin_device_id | Device that created the incident                                             | Yes          |
-| created_at       | Origin timestamp                                                             | Yes          |
-| incident_type    | Medical / Fire / Accident / Flood / Earthquake / Other                       | Yes          |
-| severity         | Critical / High / Medium / Low                                               | Yes          |
-| status           | Created / Received / Assigned / Responding / On Scene / Resolved / Cancelled | Yes          |
-| location         | Latitude/longitude plus accuracy/quality                                     | Preferred    |
-| victim_count     | Approximate affected people                                                  | No           |
-| victim_condition | Structured condition summary                                                 | No           |
-| description      | Short human-readable context                                                 | No           |
-| origin_sequence  | Monotonic origin sequence for offline ordering                               | Yes          |
-| ttl              | Maximum forwarding lifetime                                                  | Yes          |
-| signature        | Message authenticity/integrity                                               | Yes          |
+| **Field** | **Purpose** | **Required** |
+| --- | --- | --- |
+| incident_id | Globally unique identifier for emergency | Yes |
+| origin_device_id | Pseudonymous hardware ID of originating device | Yes |
+| created_at | Origin timestamp | Yes |
+| incident_type | Medical / Fire / Accident / Flood / Earthquake / Structural / Other | Yes |
+| severity | Critical / High / Medium / Low | Yes |
+| status | CREATED / TRIAGED / ASSIGNED / EN_ROUTE / ON_SCENE / RESOLVED / CANCELLED / REASSIGNED / UNABLE_TO_REACH / EXPIRED | Yes |
+| location | PostGIS geography (lat, long, accuracy) acquired offline | Yes |
+| victim_count | Approximate affected people | No |
+| victim_condition | Structured condition summary | No |
+| description | Short human-readable context | No |
+| origin_sequence | Monotonic origin sequence for offline ordering | Yes |
+| ttl | Maximum forwarding lifetime | Yes |
+| signature | Ed25519 cryptographic signature | Yes |
 
-# 9\. Offline Mesh Requirements
+# 9. Offline Mesh Requirements
 
-The offline layer is the differentiating component of Sahay. The product should use a transport abstraction so that discovery and exchange mechanisms can evolve independently from the message protocol.
+- **Transport abstraction:** BLE GATT as primary guaranteed baseline; Wi-Fi high-throughput adapter optional.
+- **Opportunistic gateway discovery:** Connected nodes advertise gateway capability; nodes select gateway based on reachability, internet availability, and queue length.
+- **Inventory exchange:** Exchange compact hashes to request missing bundles.
+- **Priority queues:** SOS/P0 packets prioritized over routine telemetry.
+- **Delivery ACK termination:** Stop forwarding once server ACK receipt is received or TTL/hop count expires.
+- **Battery strategy:** Four conceptual operating modes (`NORMAL`, `LOW BATTERY`, `CRITICAL BATTERY`, `EXTREME BATTERY`).
+- **Mesh Observability:** Field devices display active peers, queue size, forwarded/dropped message counts, and battery status.
 
-- Transport adapters: Bluetooth Low Energy discovery/control and a higher-throughput local transport where supported.
-- Peer handshake: exchange protocol version, device pseudonymous ID, capabilities, clock estimate and supported message types.
-- Inventory exchange: peers first exchange compact message identifiers/hashes, then transfer only missing messages.
-- Priority queues: SOS/incident events before telemetry, then lower-priority updates.
-- Store-and-forward: retain messages until acknowledgement, expiry, storage pressure, or explicit deletion policy.
-- Duplicate suppression: message ID + origin device + sequence/version.
-- Hop metadata: optional hop count and route provenance for diagnostics; never rely on a single path.
-- Partition awareness: devices operate independently in disconnected clusters and reconcile after reconnection.
-- Security: all application payloads are authenticated and sensitive payloads are encrypted end-to-end where feasible.
+# 10. Backend / Command Plane
 
-**Important engineering constraint:** The Android field client is the authoritative offline node. A normal browser/PWA should not be treated as equivalent because background peer-to-peer discovery and device radios are platform constrained.
+- **FastAPI REST API:** Sync endpoints (`POST /v1/sync/push`, `POST /v1/sync/pull`), incident ingestion, and responder management.
+- **Supabase Realtime & PostGIS:** Live database event broadcasts over WebSockets to Command Dashboard; PostGIS spatial indexing.
+- **Conflict Reconciler:** Deterministic resolution of signed offline claim intents.
+- **Server Delivery ACK Generator:** Produces ACK bundles for reverse propagation across the DTN mesh.
 
-# 10\. Backend / Command Plane
+# 11. Security & Privacy Model
 
-- FastAPI REST API for authentication, incident ingestion, responder operations, resources, hazards and synchronisation.
-- WebSocket/SSE channel for live command-dashboard updates when internet connectivity exists.
-- PostgreSQL as the authoritative central event/state store.
-- Redis for transient coordination, rate limiting and background job support where required.
-- Object storage for optional incident attachments; never make media mandatory for core SOS delivery.
-- Background workers for reconciliation, notifications, cleanup and analytics.
-- OpenAPI-generated API contract shared with frontend and test tooling.
+- **Device Identity & Keystore:** Device public/private key pair generated in Android Keystore.
+- **Signed Offline Actions:** All offline responder status transitions and SOS updates cryptographically signed.
+- **Role-Based Access Control (RBAC):** Supabase Auth & PostgreSQL RLS enforce granular visibility for Citizens, Volunteer Responders, Professional Responders, Commanders, and Admins.
+- **Anti-Replay:** Monotonic sequence numbers, timestamps, nonces, and signature verification prevent replay attacks.
 
-# 11\. Roles and Permissions
+# 12. Development & Documentation Roadmap
 
-| **Role**               | **Permissions**                                                                         |
-| ---------------------- | --------------------------------------------------------------------------------------- |
-| Citizen                | Create own incidents, view own incident status, submit updates/cancel where permitted.  |
-| Volunteer Responder    | View assigned/eligible incidents, claim, update responder status, submit field updates. |
-| Professional Responder | Manage assigned incidents, teams, resources and field reports.                          |
-| Incident Commander     | Full operational control over incidents, dispatch, hazards, resources and dashboard.    |
-| Administrator          | System configuration, users, roles, devices, audit and platform health.                 |
-
-# 12\. Non-Functional Requirements
-
-| **Area**        | **Requirement**                                                                                     |
-| --------------- | --------------------------------------------------------------------------------------------------- |
-| Availability    | Core field workflows must remain usable without backend availability.                               |
-| Performance     | Local SOS creation should feel immediate; target local commit under 1 second on supported devices.  |
-| Scalability     | Backend should support horizontal API scaling and stateless request handling.                       |
-| Reliability     | Message processing must be idempotent.                                                              |
-| Security        | Use authenticated identities, signed events, encrypted transport and least-privilege access.        |
-| Privacy         | Collect only operationally necessary location and identity data; define retention rules.            |
-| Battery         | Peer discovery/forwarding must use adaptive duty cycles rather than continuous high-power scanning. |
-| Observability   | Central service logs, metrics and traces; field diagnostics should be exportable.                   |
-| Accessibility   | High-contrast, large touch targets, clear emergency states and minimal text entry.                  |
-| Maintainability | Protocol, transport, API and UI must be modular and versioned.                                      |
-
-# 13\. Security Model
-
-- Device identity should use a stable internal identifier plus rotating/pseudonymous network identity where practical.
-- Use public-key signatures for critical event authenticity and device-to-device trust.
-- Use TLS for all internet communication.
-- Use short-lived access tokens and refresh-token rotation for backend accounts.
-- Separate citizen, responder and command privileges through RBAC.
-- Do not expose internal device identifiers unnecessarily.
-- Prevent replay using event IDs, nonces, timestamps and monotonic sequences.
-- Treat offline claims as intents until reconciled by authoritative conflict-resolution rules.
-- Maintain immutable or append-only audit records for dispatch and assignment decisions.
-
-# 14\. MVP Scope
-
-- Android field app with SOS creation and local persistence.
-- Peer discovery and basic message exchange using one primary transport.
-- Store-carry-forward queue with TTL and deduplication.
-- FastAPI backend with authentication and incident ingestion.
-- PostgreSQL incident store.
-- Responder web dashboard with incident list/map and claim workflow.
-- Gateway synchronisation from a connected Android device.
-- Basic offline emergency guidance.
-- Audit/event timeline.
-
-# 15\. Post-MVP
-
-- Multi-transport adaptive routing.
-- Advanced routing metrics and congestion control.
-- Team/vehicle/resource allocation.
-- Hazard and infrastructure mapping.
-- Encrypted media forwarding.
-- Formal responder organisations and verification.
-- Advanced analytics and after-action reports.
-- Dedicated gateway devices or community gateway mode.
-- Interoperability with external emergency systems where APIs are available.
-
-# 16\. Success Metrics
-
-| **Metric**               | **Target / Interpretation**                                                                                |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| Offline SOS local commit | < 1 second on reference device.                                                                            |
-| Successful peer transfer | Measured across controlled distance/interference scenarios; target ≥95% under defined lab conditions.      |
-| Duplicate processing     | <1% of received messages cause duplicate application-level records.                                        |
-| Gateway convergence      | A queued incident reaches backend after connectivity becomes available and a valid forwarding path exists. |
-| Claim conflict rate      | Low enough that deterministic resolution is rare and observable.                                           |
-| Battery overhead         | Measure against baseline device use during 1h/4h emergency-mode trials.                                    |
-| Crash-free sessions      | ≥99% for MVP field trials.                                                                                 |
-| Dashboard freshness      | Near-real-time when connected; explicit stale indicator when disconnected.                                 |
-
-# 17\. Acceptance Criteria
-
-1. Two Android devices can exchange a structured SOS without internet.
-2. A three-device chain can carry an SOS from origin to a device that did not directly meet the origin.
-3. A queued SOS survives application restart and continues forwarding.
-4. The same message received twice does not create two incidents.
-5. A device that later reaches internet can upload previously queued incidents.
-6. Backend acknowledgement can be reconciled back to the origin device when a route exists.
-7. Two responders cannot both become authoritative assignees for the same incident.
-8. Command dashboard clearly differentiates current, stale and offline data.
-9. All critical state changes are auditable.
-10. The system remains usable for core SOS creation when the backend is completely unreachable.
-
-# 18\. Risks and Mitigations
-
-| **Risk**                            | **Impact** | **Mitigation**                                                                                        |
-| ----------------------------------- | ---------- | ----------------------------------------------------------------------------------------------------- |
-| Mobile OS background restrictions   | High       | Design an explicit emergency mode, foreground service strategy and platform-specific transport layer. |
-| Peer-to-peer radio limitations      | High       | Prototype transport feasibility early; keep transport abstraction modular.                            |
-| Battery drain                       | Medium     | Adaptive discovery intervals, priority-based forwarding and duty cycling.                             |
-| Clock differences                   | Medium     | Use event IDs and logical ordering; timestamps are contextual, not sole conflict authority.           |
-| Malicious/spam incidents            | High       | Authentication, rate limits, trust levels, signatures and moderation/escalation.                      |
-| No physical path between partitions | High       | Make limitation explicit; use gateways and store-carry-forward when a path eventually appears.        |
-| GPS unavailable                     | Medium     | Store location quality; allow manual landmark/location description.                                   |
-| Backend outage                      | High       | Edge-first design and local operation; gateway sync retries later.                                    |
-
-# 19\. Development Phases
-
-| **Phase**         | **Outcome**                                                                    |
-| ----------------- | ------------------------------------------------------------------------------ |
-| P0 - Feasibility  | Prove Android peer discovery + transfer + persistence in airplane mode.        |
-| P1 - Offline Core | SOS, local DB, message envelope, queue, TTL, deduplication.                    |
-| P2 - Backend      | FastAPI auth, incidents, sync endpoints, PostgreSQL.                           |
-| P3 - Responder    | Dashboard, claims, responder states, map.                                      |
-| P4 - Resilience   | Multi-hop testing, partitions, reconciliation, failure injection.              |
-| P5 - Hardening    | Security, battery, accessibility, observability, documentation and final demo. |
-
-# 20\. Product Decisions
-
-**Decision 1:** Sahay is not a web-only product. The field node is a native Android application because the core value depends on device radios, background execution and offline persistence.
-
-**Decision 2:** FastAPI is the central coordination/API layer, not the mechanism that creates the offline mesh.
-
-**Decision 3:** npm/Node is used for the web/dashboard development toolchain and frontend ecosystem; it does not replace the Android networking layer.
-
-**Decision 4:** The system uses eventual consistency across partitions. The backend is authoritative when reachable, while offline devices remain operational and reconcile later.
-
-# 21\. Reference Basis
-
-Technology-version checks for this document were made on 14 August 2026. Python 3.14.6 is the current stable Python feature release; Python 3.13.14 is a mature alternative. FastAPI documentation currently recommends installation through its standard package extras and supports Python 3.10+. Node.js 24.x is an LTS line while Node.js 26.x is the current line; the project should standardise on an LTS release for production.
-
-Official references:
-
-- <https://fastapi.tiangolo.com/>
-- <https://www.python.org/doc/versions/>
-- <https://nodejs.org/en/download/>
+Project specifications are documented across 12 modular files under `docs/`:
+1. `Sahay_PRD.md` (This document)
+2. `Sahay_Tech_Stack.md`
+3. `Sahay_Architecture_Decisions.md`
+4. `Sahay_DTN_Protocol.md`
+5. `Sahay_Data_Model.md`
+6. `Sahay_Security_Model.md`
+7. `Sahay_Threat_Model.md`
+8. `Sahay_BLE_Transport.md`
+9. `Sahay_Incident_State_Machine.md`
+10. `Sahay_Offline_Strategy.md`
+11. `Sahay_API_Specification.md`
+12. `Sahay_Testing_Strategy.md`

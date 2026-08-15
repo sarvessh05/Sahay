@@ -1,0 +1,26 @@
+{
+  "name": "sahay-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sahay — Offline-First Emergency Communication & Response Coordination Platform",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:dashboard": "npm --prefix apps/dashboard run dev",
+    "build:dashboard": "npm --prefix apps/dashboard run build",
+    "lint": "echo \"Running linters...\""
+  },
+  "keywords": [
+    "dtn",
+    "mesh",
+    "emergency-response",
+    "offline-first",
+    "supabase",
+    "fastapi",
+    "android"
+  ],
+  "author": "Sahay Team",
+  "license": "MIT"
+}
