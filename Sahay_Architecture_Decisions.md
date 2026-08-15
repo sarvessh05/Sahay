@@ -112,6 +112,7 @@ sahay/
 * [x] **PRD & Requirements Finalized**
 * [x] **Tech Stack & Architecture (Option A with Supabase + Lovable + FastAPI) Finalized**
 * [x] **Architecture Decisions Documented**
+* [x] **Phase-wise Roadmap & Task Tracker Created ([task.md](file:///c:/Users/Lenovo/Documents/VSCode/Sahay/task.md))**
 * [ ] Monorepo structure setup & dependency initialization
 * [ ] Supabase database schema & RLS policies design
 * [ ] FastAPI DTN envelope & sync endpoints implementation
