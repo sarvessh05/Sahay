@@ -6,7 +6,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
@@ -22,7 +21,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.tooling.preview.Preview
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -41,6 +39,10 @@ class MainActivity : ComponentActivity() {
 fun SahayHomeScreen() {
     var sosSent by remember {
         mutableStateOf(false)
+    }
+
+    var networkStatus by remember {
+        mutableStateOf(NetworkStatus.SEARCHING)
     }
 
     Column(
@@ -78,9 +80,15 @@ fun SahayHomeScreen() {
             }
         }
 
-        Row() {
-            Text("Network: ")
-            Text("Searching...")
-        }
+        NetworkSimulator(
+            networkStatus = networkStatus,
+            onNetworkchange = {
+                networkStatus = when (networkStatus) {
+                    NetworkStatus.SEARCHING -> NetworkStatus.CONNECTED
+                    NetworkStatus.CONNECTED -> NetworkStatus.MESH_AVAILABLE
+                    NetworkStatus.MESH_AVAILABLE -> NetworkStatus.SEARCHING
+                }
+            }
+        )
     }
 }

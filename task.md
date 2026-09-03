@@ -16,6 +16,7 @@
 3. **Human-in-the-Loop Priority Command**: Automated severity scoring combined with commander override for Priority 0 (P0) vs Priority 1 (P1) triage on the Command Dashboard.
 4. **Anti-Collision Responder Claims**: Server-side atomic claims combined with signed offline claim intents to prevent duplicate dispatches to the same victim site.
 5. **Gateway Convergence & Reverse ACK Propagation**: Automatic sync via any connected Android device (opportunistic gateway) to Supabase & FastAPI, propagating server delivery ACKs back across the mesh.
+6. **Accessibility-First Emergency UI & Stitch Screen Integration**: Persistent, zero-latency One-Tap SOS trigger accessible on all screens, powered by high-contrast Stitch design themes (`emerald_zenith` dark mode and `sahay_connectivity_system` light mode).
 
 ### Repository Layout & Planned Documentation Suite
 ```text
@@ -28,6 +29,14 @@ sahay/
 ├── infra/
 │   ├── supabase/         # Supabase PostGIS SQL migrations, RLS policies, seed data, config
 │   └── docker/           # Docker Compose setup for backend services & local dev
+├── stitch_sahay_offline_messenger/ # Stitch UI Mockups, Design Tokens & Component Specs
+│   ├── welcome_to_sahay/ / welcome_to_sahay_dark/       # Onboarding & Mesh Readiness UI
+│   ├── nearby_devices/ / nearby_devices_dark/           # Peer Discovery Radar & Node List UI
+│   ├── secure_pairing/ / secure_pairing_dark/           # Out-of-band Encrypted Pairing UI
+│   ├── local_chat/ / local_chat_dark/                   # Local Mesh P2P Messaging & File Transfer UI
+│   ├── transfer_status/ / transfer_status_dark/         # Link Metrics, Speed & Topology UI
+│   ├── emerald_zenith/                                  # Dark Theme System Spec (Signal Emerald)
+│   └── sahay_connectivity_system/                       # Light Theme System Spec (Connectivity Blue)
 ├── docs/
 │   ├── Sahay_PRD.md                           # Master Product Requirements Document
 │   ├── Sahay_Tech_Stack.md                    # Technology Stack & Tooling Guidelines
@@ -189,6 +198,15 @@ sahay/
     - [ ] Local incident list sorted by proximity and severity.
   - [ ] Implement `ui/responder/ClaimWorkflow.kt`:
     - [ ] Creation of signed offline claim intent and status transition updates (`Available`, `Assigned`, `En Route`, `On Scene`, `Resolved`).
+
+- [ ] **3.6 Stitch UI Design System Integration & Accessibility-First Screen Adoption**
+  - [ ] Build Jetpack Compose theme mapping Stitch design tokens (`emerald_zenith` dark mode Signal Emerald `#10B981` / `#171717` for lights-out emergency environments; `sahay_connectivity_system` light mode Connectivity Blue `#2563EB`; JetBrains Mono technical metadata typography; 4px baseline grid).
+  - [ ] Implement persistent, non-blocking floating SOS action overlay available across ALL secondary view navigation graphs, ensuring <1s SOS trigger accessibility regardless of current feature view.
+  - [ ] Adapt `ui/welcome/WelcomeScreen.kt` (from `welcome_to_sahay`): Offline mesh onboarding, zero-infra status banner, E2E encryption badges, and quick-start actions.
+  - [ ] Adapt `ui/mesh/NearbyDevicesScreen.kt` (from `nearby_devices`): Radar scan visualization, discovered node cards (`NODE-84A2`), signal strength indicator (-dBm), and transport tags (BLE / Wi-Fi Direct).
+  - [ ] Adapt `ui/mesh/SecurePairingScreen.kt` (from `secure_pairing`): Out-of-band pin verification, key pair exchange modal, and encrypted peer bridge initialization.
+  - [ ] Adapt `ui/chat/LocalChatScreen.kt` (from `local_chat`): Offline peer/responder messaging stream, file attachment progress bar, and server ACK delivery badges (`done_all`).
+  - [ ] Adapt `ui/mesh/TransferStatusScreen.kt` (from `transfer_status`): Real-time link metrics (Mbps, dBm), DTN packet queue progress, and network topology visualizer.
 
 ---
 
