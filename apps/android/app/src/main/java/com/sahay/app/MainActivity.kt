@@ -4,23 +4,62 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Assignment
+import androidx.compose.material.icons.filled.Badge
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.LocalHospital
+import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.Timeline
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import com.sahay.app.ui.theme.SahayTheme
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.sahay.app.ui.components.NetworkMeshMode
+import com.sahay.app.ui.components.SimulatedStatusBar
+import com.sahay.app.ui.components.SosButton
+import com.sahay.app.ui.navigation.SahayMainNavigation
+import com.sahay.app.ui.responder.IncidentItem
+import com.sahay.app.ui.responder.IncidentStatus
+import com.sahay.app.ui.responder.SampleIncidents
+import com.sahay.app.ui.screens.QuestionnaireScreen
+import com.sahay.app.ui.theme.ConnectivityBlue
+import com.sahay.app.ui.theme.SahayTheme
+import com.sahay.app.ui.theme.SignalEmerald
+import com.sahay.app.ui.theme.TechnicalFontFamily
+import com.sahay.app.ui.welcome.AppPersona
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -29,66 +68,260 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             SahayTheme {
-                SahayHomeScreen()
+                SahayAppRoot()
             }
         }
     }
 }
 
 @Composable
-fun SahayHomeScreen() {
-    var sosSent by remember {
-        mutableStateOf(false)
-    }
+fun SahayAppRoot() {
+    var activePersona by remember { mutableStateOf(AppPersona.CITIZEN) }
+    var responderId by remember { mutableStateOf("RESP-UNIT-ALPHA") }
+    var incidentsList by remember { mutableStateOf(SampleIncidents) }
 
-    var networkStatus by remember {
-        mutableStateOf(NetworkStatus.SEARCHING)
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(
-            text = "SAHAY",
-            fontSize = 32.sp,
-            fontWeight = FontWeight.Bold
-        )
-        Text(
-            text = "Emergency Communication",
-            fontSize = 16.sp
-        )
-        Text(
-            text = "Stay Connected"
-        )
-        Text("When Network Fails")
-
-        Button(
-            onClick = {
-                sosSent = !sosSent
+    SahayMainNavigation(
+        activePersona = activePersona,
+        responderId = responderId,
+        incidentsList = incidentsList,
+        onUpdateIncidentStatus = { updatedIncident, newStatus ->
+            incidentsList = incidentsList.map { item ->
+                if (item.id == updatedIncident.id) {
+                    item.copy(status = newStatus, assignedUnit = responderId)
+                } else item
             }
-
-        ) {
-            if (sosSent) {
-                Text("SOS Sent!")
-            }
-            else {
-                Text("Send SOS")
+        },
+        onSelectPersona = { persona, authId ->
+            activePersona = persona
+            if (authId != null) {
+                responderId = authId
             }
         }
+    )
+}
 
-        NetworkSimulator(
-            networkStatus = networkStatus,
-            onNetworkchange = {
-                networkStatus = when (networkStatus) {
-                    NetworkStatus.SEARCHING -> NetworkStatus.CONNECTED
-                    NetworkStatus.CONNECTED -> NetworkStatus.MESH_AVAILABLE
-                    NetworkStatus.MESH_AVAILABLE -> NetworkStatus.SEARCHING
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SahayHomeScreen(
+    activePersona: AppPersona = AppPersona.CITIZEN,
+    onOpenWelcomeScreen: () -> Unit = {},
+    onOpenStatusScreen: () -> Unit = {},
+    onSwitchPersona: () -> Unit = {}
+) {
+    var networkMode by remember { mutableStateOf(NetworkMeshMode.OFFLINE_MESH) }
+    var showQuestionnaireSheet by remember { mutableStateOf(false) }
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        topBar = {
+            Column {
+                SimulatedStatusBar(
+                    networkMode = networkMode,
+                    onCycleNetworkMode = {
+                        networkMode = when (networkMode) {
+                            NetworkMeshMode.OFFLINE_MESH -> NetworkMeshMode.SEARCHING
+                            NetworkMeshMode.SEARCHING -> NetworkMeshMode.CLOUD_CONNECTED
+                            NetworkMeshMode.CLOUD_CONNECTED -> NetworkMeshMode.OFFLINE_MESH
+                        }
+                    }
+                )
+
+                // Persona Banner & Offline Field Elevation Bar
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                    tonalElevation = 2.dp
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 6.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = if (activePersona == AppPersona.CITIZEN) Icons.Default.Shield else Icons.Default.LocalHospital,
+                                contentDescription = "Persona",
+                                tint = if (activePersona == AppPersona.CITIZEN) SignalEmerald else ConnectivityBlue,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = if (activePersona == AppPersona.CITIZEN) "ROLE: CITIZEN EMERGENCY MODE" else "ROLE: FIELD RESPONDER MODE",
+                                fontFamily = TechnicalFontFamily,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (activePersona == AppPersona.CITIZEN) SignalEmerald else ConnectivityBlue
+                            )
+                        }
+
+                        OutlinedButton(
+                            onClick = onSwitchPersona,
+                            shape = RoundedCornerShape(16.dp),
+                            border = BorderStroke(1.dp, ConnectivityBlue),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = ConnectivityBlue),
+                            modifier = Modifier.height(28.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Badge,
+                                contentDescription = "Elevate Role",
+                                modifier = Modifier.size(12.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = "ELEVATE ROLE",
+                                fontFamily = TechnicalFontFamily,
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
                 }
             }
-        )
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(horizontal = 20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // App Title & Tagline Header
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = "SAHAY",
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    letterSpacing = 4.sp
+                )
+                Text(
+                    text = "Resilient Offline Emergency Mesh",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontFamily = TechnicalFontFamily,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
+            }
+
+            // Urgent 2-Step SOS Button Component
+            Box(
+                modifier = Modifier.weight(1f),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    SosButton(
+                        onSosTriggered = {
+                            // Upon SOS commit -> Automatically open optional Triage Questionnaire sheet
+                            showQuestionnaireSheet = true
+                        }
+                    )
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    // Buttons Row: Triage, Status Tracker & Welcome Screen
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        OutlinedButton(
+                            onClick = { showQuestionnaireSheet = true },
+                            shape = RoundedCornerShape(8.dp),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = MaterialTheme.colorScheme.primary
+                            )
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.Assignment,
+                                contentDescription = "Triage Icon",
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = "TRIAGE",
+                                fontFamily = TechnicalFontFamily,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+
+                        OutlinedButton(
+                            onClick = onOpenStatusScreen,
+                            shape = RoundedCornerShape(8.dp),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = MaterialTheme.colorScheme.primary
+                            )
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Timeline,
+                                contentDescription = "Status Tracker Icon",
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = "STATUS",
+                                fontFamily = TechnicalFontFamily,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+
+                        OutlinedButton(
+                            onClick = onOpenWelcomeScreen,
+                            shape = RoundedCornerShape(8.dp),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = MaterialTheme.colorScheme.secondary
+                            )
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Info,
+                                contentDescription = "Welcome Info Icon",
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = "WELCOME",
+                                fontFamily = TechnicalFontFamily,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Bottom Footer Guidance
+            Text(
+                text = "Tap status bar above to simulate network modes",
+                fontSize = 11.sp,
+                fontFamily = TechnicalFontFamily,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                modifier = Modifier.padding(bottom = 16.dp)
+            )
+        }
+
+        // Optional Triage Questionnaire Bottom Sheet
+        if (showQuestionnaireSheet) {
+            ModalBottomSheet(
+                onDismissRequest = { showQuestionnaireSheet = false },
+                containerColor = MaterialTheme.colorScheme.background
+            ) {
+                QuestionnaireScreen(
+                    onDismiss = { showQuestionnaireSheet = false },
+                    onTriageSubmitted = { triageData ->
+                        // Triage data received & attached to active SOS
+                        showQuestionnaireSheet = false
+                        // Show status screen to track hop & dispatch progress!
+                        onOpenStatusScreen()
+                    }
+                )
+            }
+        }
     }
 }
