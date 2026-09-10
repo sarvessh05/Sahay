@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Sahay - Device Pairing</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+                "outline-variant": "#3c4a42",
+                "surface-dim": "#131313",
+                "secondary-fixed-dim": "#adc6ff",
+                "tertiary": "#ffb95f",
+                "primary-fixed-dim": "#4edea3",
+                "inverse-surface": "#e5e2e1",
+                "on-background": "#e5e2e1",
+                "on-tertiary-fixed": "#2a1700",
+                "primary-container": "#10b981",
+                "surface-container-lowest": "#0e0e0e",
+                "surface-variant": "#353534",
+                "secondary": "#adc6ff",
+                "on-secondary-fixed": "#001a42",
+                "surface-container-low": "#1c1b1b",
+                "on-tertiary": "#472a00",
+                "on-primary-container": "#00422b",
+                "surface-tint": "#4edea3",
+                "text-heading": "#ffffff",
+                "surface-elevated": "#262626",
+                "on-surface": "#e5e2e1",
+                "on-tertiary-container": "#523200",
+                "surface": "#131313",
+                "on-tertiary-fixed-variant": "#653e00",
+                "on-error": "#690005",
+                "inverse-on-surface": "#313030",
+                "secondary-fixed": "#d8e2ff",
+                "surface-container": "#201f1f",
+                "on-secondary-container": "#e6ecff",
+                "text-muted": "#737373",
+                "tertiary-container": "#e29100",
+                "on-primary": "#003824",
+                "tertiary-fixed-dim": "#ffb95f",
+                "surface-bright": "#3a3939",
+                "primary-fixed": "#6ffbbe",
+                "on-secondary-fixed-variant": "#004395",
+                "surface-charcoal": "#171717",
+                "on-surface-variant": "#bbcabf",
+                "text-body": "#d4d4d4",
+                "surface-deep": "#0a0a0a",
+                "error-container": "#93000a",
+                "surface-container-highest": "#353534",
+                "tertiary-fixed": "#ffddb8",
+                "on-secondary": "#002e6a",
+                "on-primary-fixed-variant": "#005236",
+                "surface-container-high": "#2a2a2a",
+                "outline": "#86948a",
+                "secondary-container": "#0566d9",
+                "on-primary-fixed": "#002113",
+                "background": "#131313",
+                "primary": "#4edea3",
+                "error": "#ffb4ab",
+                "inverse-primary": "#006c49",
+                "on-error-container": "#ffdad6"
+        },
+        "borderRadius": {
+                "DEFAULT": "0.25rem",
+                "lg": "0.5rem",
+                "xl": "0.75rem",
+                "full": "9999px"
+        },
+        "spacing": {
+                "unit": "4px",
+                "margin-desktop": "32px",
+                "container-max": "1200px",
+                "gutter": "16px",
+                "margin-mobile": "16px"
+        },
+        "fontFamily": {
+                "headline-md": [
+                        "Inter"
+                ],
+                "headline-lg-mobile": [
+                        "Inter"
+                ],
+                "status-code": [
+                        "JetBrains Mono"
+                ],
+                "headline-sm": [
+                        "Inter"
+                ],
+                "label-caps": [
+                        "JetBrains Mono"
+                ],
+                "body-md": [
+                        "Inter"
+                ],
+                "body-lg": [
+                        "Inter"
+                ],
+                "headline-lg": [
+                        "Inter"
+                ]
+        },
+        "fontSize": {
+                "headline-md": [
+                        "24px",
+                        {
+                                "lineHeight": "32px",
+                                "letterSpacing": "-0.01em",
+                                "fontWeight": "600"
+                        }
+                ],
+                "headline-lg-mobile": [
+                        "28px",
+                        {
+                                "lineHeight": "36px",
+                                "letterSpacing": "-0.02em",
+                                "fontWeight": "700"
+                        }
+                ],
+                "status-code": [
+                        "13px",
+                        {
+                                "lineHeight": "18px",
+                                "fontWeight": "500"
+                        }
+                ],
+                "headline-sm": [
+                        "20px",
+                        {
+                                "lineHeight": "28px",
+                                "fontWeight": "600"
+                        }
+                ],
+                "label-caps": [
+                        "12px",
+                        {
+                                "lineHeight": "16px",
+                                "letterSpacing": "0.05em",
+                                "fontWeight": "600"
+                        }
+                ],
+                "body-md": [
+                        "14px",
+                        {
+                                "lineHeight": "20px",
+                                "fontWeight": "400"
+                        }
+                ],
+                "body-lg": [
+                        "16px",
+                        {
+                                "lineHeight": "24px",
+                                "fontWeight": "400"
+                        }
+                ],
+                "headline-lg": [
+                        "32px",
+                        {
+                                "lineHeight": "40px",
+                                "letterSpacing": "-0.02em",
+                                "fontWeight": "700"
+                        }
+                ]
+        }
+},
+    },
+  }
+</script>
+<style>
+        body {
+            background-color: theme('colors.background');
+            color: theme('colors.on-background');
+        }
+        
+        .pulse-ring {
+            animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+
+        @keyframes pulse-ring {
+            0% {
+                transform: scale(0.8);
+                opacity: 0.5;
+            }
+            80%, 100% {
+                transform: scale(1.5);
+                opacity: 0;
+            }
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col items-center dark">
+<!-- Suppressed Shell Navigations because this is a transactional/focus page -->
+<header class="w-full flex justify-between items-center px-margin-mobile md:px-margin-desktop h-14 z-50 bg-surface/90 backdrop-blur-md border-b border-outline-variant">
+<button class="text-on-surface-variant hover:bg-surface-container-high transition-colors p-2 rounded-full">
+<span class="material-symbols-outlined">close</span>
+</button>
+<h1 class="font-headline-sm text-headline-sm font-bold text-surface-tint">Sahay</h1>
+<div class="w-10"></div> <!-- Placeholder for balance -->
+</header>
+<main class="flex-1 w-full max-w-container-max px-margin-mobile md:px-margin-desktop py-8 md:py-12 flex flex-col items-center justify-center">
+<div class="text-center mb-8 md:mb-12 max-w-lg">
+<h2 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface mb-2">Secure Connection Request</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">A nearby node is attempting to establish an encrypted P2P bridge. Verify the security code below to proceed.</p>
+</div>
+<!-- Pairing Visualization -->
+<div class="relative flex items-center justify-center w-full max-w-md h-64 mb-10">
+<!-- Source Node -->
+<div class="absolute left-4 md:left-10 flex flex-col items-center z-10">
+<div class="w-16 h-16 bg-surface-container-high rounded-full flex items-center justify-center border border-outline-variant relative">
+<span class="material-symbols-outlined text-on-surface text-3xl">smartphone</span>
+</div>
+<span class="mt-2 font-status-code text-status-code text-on-surface-variant">Self (NODE-A4)</span>
+</div>
+<!-- Connection Animation Line -->
+<div class="absolute inset-0 flex items-center justify-center z-0 px-24">
+<div class="h-0.5 w-full bg-surface-variant relative overflow-hidden">
+<div class="absolute top-0 left-0 h-full w-1/3 bg-primary rounded-full animate-[slide_2s_ease-in-out_infinite]"></div>
+</div>
+<style>
+                     @keyframes slide {
+                         0% { transform: translateX(-100%); opacity: 0; }
+                         50% { opacity: 1; }
+                         100% { transform: translateX(300%); opacity: 0; }
+                     }
+                 </style>
+</div>
+<!-- Security Badge Center -->
+<div class="absolute z-20 flex items-center justify-center">
+<div class="w-12 h-12 bg-surface rounded-full shadow-[0px_4px_12px_rgba(0,0,0,0.05)] border border-outline-variant flex items-center justify-center relative pulse-ring before:absolute before:inset-0 before:rounded-full before:border-2 before:border-tertiary-container before:opacity-30">
+<span class="material-symbols-outlined text-tertiary-container text-2xl" style="font-variation-settings: 'FILL' 1;">shield_locked</span>
+</div>
+</div>
+<!-- Target Node -->
+<div class="absolute right-4 md:right-10 flex flex-col items-center z-10">
+<div class="w-16 h-16 bg-surface-container-high rounded-full flex items-center justify-center border border-outline-variant relative">
+<div class="absolute top-0 right-0 w-3 h-3 bg-tertiary rounded-full border-2 border-surface"></div>
+<span class="material-symbols-outlined text-on-surface text-3xl">router</span>
+</div>
+<span class="mt-2 font-status-code text-status-code text-on-surface-variant">Target (RX-992)</span>
+</div>
+</div>
+<!-- Security Code Container -->
+<div class="bg-surface rounded-xl border border-outline-variant p-6 w-full max-w-md mb-8 shadow-sm">
+<div class="text-center mb-4">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-widest">Verification Handshake</span>
+</div>
+<div class="flex justify-center gap-3 mb-6">
+<!-- Code Blocks -->
+<div class="w-14 h-16 bg-surface-container-low border border-outline rounded flex items-center justify-center">
+<span class="font-headline-lg text-headline-lg text-primary">7</span>
+</div>
+<div class="w-14 h-16 bg-surface-container-low border border-outline rounded flex items-center justify-center">
+<span class="font-headline-lg text-headline-lg text-primary">2</span>
+</div>
+<div class="w-14 h-16 bg-surface-container-low border border-outline rounded flex items-center justify-center">
+<span class="font-headline-lg text-headline-lg text-primary">9</span>
+</div>
+<div class="w-4 flex items-center justify-center">
+<span class="text-outline-variant">-</span>
+</div>
+<div class="w-14 h-16 bg-surface-container-low border border-outline rounded flex items-center justify-center">
+<span class="font-headline-lg text-headline-lg text-primary">4</span>
+</div>
+<div class="w-14 h-16 bg-surface-container-low border border-outline rounded flex items-center justify-center">
+<span class="font-headline-lg text-headline-lg text-primary">1</span>
+</div>
+<div class="w-14 h-16 bg-surface-container-low border border-outline rounded flex items-center justify-center">
+<span class="font-headline-lg text-headline-lg text-primary">8</span>
+</div>
+</div>
+<!-- Connection Details -->
+<div class="space-y-3 pt-4 border-t border-outline-variant">
+<div class="flex justify-between items-center">
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-sm">wifi</span>
+<span class="font-body-md text-body-md">Protocol</span>
+</div>
+<span class="font-status-code text-status-code text-on-surface">P2P BLE / Wi-Fi Direct</span>
+</div>
+<div class="flex justify-between items-center">
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-sm">signal_cellular_alt</span>
+<span class="font-body-md text-body-md">Signal Strength</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="flex gap-1">
+<div class="w-1 h-3 bg-tertiary-container rounded-sm"></div>
+<div class="w-1 h-3 bg-tertiary-container rounded-sm"></div>
+<div class="w-1 h-3 bg-tertiary-container rounded-sm"></div>
+<div class="w-1 h-3 bg-surface-variant rounded-sm"></div>
+</div>
+<span class="font-status-code text-status-code text-tertiary-container">-42 dBm</span>
+</div>
+</div>
+<div class="flex justify-between items-center">
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-sm">lock</span>
+<span class="font-body-md text-body-md">Encryption</span>
+</div>
+<span class="font-status-code text-status-code text-on-surface">AES-256-GCM</span>
+</div>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="w-full max-w-md flex flex-col gap-4">
+<button class="w-full h-12 bg-primary hover:bg-primary/90 text-on-primary font-headline-sm text-headline-sm rounded-lg transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                Trust &amp; Connect
+            </button>
+<button class="w-full h-12 bg-transparent border border-outline text-on-surface hover:bg-surface-container-low font-headline-sm text-headline-sm rounded-lg transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[20px]">block</span>
+                Reject Request
+            </button>
+</div>
+<p class="mt-6 font-body-md text-body-md text-on-surface-variant text-center max-w-sm">Ensure the code displayed on the target device matches exactly before establishing trust.</p>
+</main>
+</body></html>

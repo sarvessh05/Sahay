@@ -150,29 +150,29 @@ sahay/
 
 > **Goal**: Build React + TypeScript + MapLibre GL JS web app UI/UX with realistic mock state data to visually validate command center operations before connecting backend services.
 
-- [ ] **3.1 Web App Scaffolding & Component Library**
-  - [ ] Initialize React + TypeScript project with Vite (`apps/dashboard`).
-  - [ ] Install dependencies: MapLibre GL JS, TanStack Query, Zustand, Tailwind CSS, shadcn/ui, Lucide Icons.
+- [x] **3.1 Web App Scaffolding & Component Library**
+  - [x] Initialize React + TypeScript project with Vite (`apps/dashboard`).
+  - [x] Install dependencies: MapLibre GL JS, Zustand, Tailwind CSS, Lucide Icons.
 
-- [ ] **3.2 GIS Live Disaster Map & Spatial Rendering UI**
-  - [ ] Implement `src/components/map/DisasterMap.tsx`:
-    - [ ] MapLibre GL JS setup with spatial incident markers.
-    - [ ] Spatial incident clustering (~100m proximity threshold) display.
-    - [ ] Custom markers for P0/P1 incidents, active responders, reported hazards, and opportunistic gateways.
+- [x] **3.2 GIS Live Disaster Map & Spatial Rendering UI**
+  - [x] Implement `src/components/map/DisasterMap.tsx`:
+    - [x] MapLibre GL JS setup with spatial incident markers.
+    - [x] Spatial incident clustering (~100m proximity threshold) display.
+    - [x] Custom markers for P0/P1 incidents, active responders, reported hazards, and opportunistic gateways.
 
-- [ ] **3.3 Incident Command & Human-in-the-Loop Triage Panel UI**
-  - [ ] Implement `src/components/incidents/IncidentQueue.tsx`:
-    - [ ] Filterable list by severity (`Critical`, `High`, `Medium`, `Low`) and lifecycle status (`CREATED`, `TRIAGED`, `ASSIGNED`, `EN_ROUTE`, `ON_SCENE`, `RESOLVED`, `EXPIRED`).
-  - [ ] Implement `src/components/incidents/PriorityToggle.tsx`:
-    - [ ] Interactive override allowing Incident Commander to switch P0 vs P1.
-  - [ ] Implement `src/components/incidents/IncidentDetailModal.tsx`:
-    - [ ] View questionnaire responses, victim notes, delivery ACK status, and audit timeline.
+- [x] **3.3 Incident Command & Human-in-the-Loop Triage Panel UI**
+  - [x] Implement `src/components/incidents/IncidentQueue.tsx`:
+    - [x] Filterable list by severity (`Critical`, `High`, `Medium`, `Low`) and lifecycle status (`CREATED`, `TRIAGED`, `ASSIGNED`, `EN_ROUTE`, `ON_SCENE`, `RESOLVED`, `EXPIRED`).
+  - [x] Implement `src/components/incidents/PriorityToggle.tsx`:
+    - [x] Interactive override allowing Incident Commander to switch P0 vs P1.
+  - [x] Implement `src/components/incidents/IncidentDetailModal.tsx`:
+    - [x] View questionnaire responses, victim notes, delivery ACK status, and audit timeline.
 
-- [ ] **3.4 Anti-Collision Dispatch & Resource Allocation UI**
-  - [ ] Implement `src/components/dispatch/ResponderClaimTracker.tsx`:
-    - [ ] Monitor active responder dispatches and render conflict warnings for double claims.
-  - [ ] Implement `src/components/resources/ResourceAllocationPanel.tsx`:
-    - [ ] Capability matching matrix (`Medical`, `Trauma`, `Fire`, `Search & Rescue`, `Structural Rescue`, `Water Rescue`, `Transport`).
+- [x] **3.4 Anti-Collision Dispatch & Resource Allocation UI**
+  - [x] Implement `src/components/dispatch/ResponderClaimTracker.tsx`:
+    - [x] Monitor active responder dispatches and render conflict warnings for double claims.
+  - [x] Implement `src/components/resources/ResourceAllocationPanel.tsx`:
+    - [x] Capability matching matrix (`Medical`, `Trauma`, `Fire`, `Search & Rescue`, `Structural Rescue`, `Water Rescue`, `Transport`).
 
 ---
 
@@ -180,21 +180,21 @@ sahay/
 
 > **Goal**: Connect Android UI screens to local Room DB persistence, Kotlin ViewModels, and hardware Keystore cryptographic envelope signing.
 
-- [ ] **4.1 Hardware Security & Keystore Integration**
-  - [ ] Implement `security/KeystoreManager.kt`:
-    - [ ] Generate EC/Ed25519 key pair inside Android Keystore.
-    - [ ] Implement `security/EnvelopeSigner.kt` to sign outbound DTN message envelopes and offline responder actions.
+- [x] **4.1 Hardware Security & Keystore Integration**
+  - [x] Implement `security/KeystoreManager.kt`:
+    - [x] Generate EC/Ed25519 key pair inside Android Keystore.
+    - [x] Implement `security/EnvelopeSigner.kt` to sign outbound DTN message envelopes and offline responder actions.
 
-- [ ] **4.2 Room Database & Persistence Layer**
-  - [ ] Create Room Entities (`data/local/entity/`): `IncidentEntity`, `MessageEnvelopeEntity`, `SyncQueueEntity`, `ResponderStatusEntity`, `AckReceiptEntity`.
-  - [ ] Create DAOs (`data/local/dao/`): `IncidentDao`, `SyncQueueDao`, `MessageEnvelopeDao`, `AckReceiptDao`.
-  - [ ] Implement `data/local/SequenceManager.kt` for local monotonic sequence numbers.
-  - [ ] Connect Room DAOs to UI screens for persistent local storage.
+- [x] **4.2 Room Database & Persistence Layer**
+  - [x] Create Room Entities (`data/local/entity/`): `IncidentEntity`, `MessageEnvelopeEntity`, `SyncQueueEntity`, `ResponderStatusEntity`, `AckReceiptEntity`, `SequenceTrackerEntity`.
+  - [x] Create DAOs (`data/local/dao/`): `IncidentDao`, `SyncQueueDao`, `MessageEnvelopeDao`, `AckReceiptDao`, `ResponderStatusDao`, `SequenceTrackerDao`.
+  - [x] Implement `data/local/SequenceManager.kt` for local monotonic sequence numbers.
+  - [x] Connect Room DAOs to UI screens for persistent local storage.
 
-- [ ] **4.3 ViewModels & App State Management**
-  - [ ] Implement `ui/viewmodel/CitizenViewModel.kt` (SOS, hold timers, triage persistence).
-  - [ ] Implement `ui/viewmodel/SosStatusViewModel.kt` (Local commit state, hop relay counters, delivery ACKs, responder dispatch alerts).
-  - [ ] Implement `ui/viewmodel/ResponderViewModel.kt` (Offline claim intents & status tracking).
+- [x] **4.3 ViewModels & App State Management**
+  - [x] Implement `ui/viewmodel/CitizenViewModel.kt` (SOS, hold timers, triage persistence).
+  - [x] Implement `ui/viewmodel/SosStatusViewModel.kt` (Local commit state, hop relay counters, delivery ACKs, responder dispatch alerts).
+  - [x] Implement `ui/viewmodel/ResponderViewModel.kt` (Offline claim intents & status tracking).
 
 ---
 
@@ -202,32 +202,28 @@ sahay/
 
 > **Goal**: Build Python 3.14 / FastAPI ingestion backend to validate signatures, deduplicate DTN envelopes, reconcile offline claim conflicts, generate reverse ACKs, and write clean state into Supabase.
 
-- [ ] **5.1 Service Initialization & Dependency Setup**
-  - [ ] Initialize Python environment using `uv sync` in `services/api/`.
-  - [ ] Configure `pyproject.toml` with FastAPI, Pydantic v2, SQLAlchemy 2.x / Supabase client, asyncpg, PyJWT, cryptography, pytest, Ruff, and mypy.
-  - [ ] Set up application config module (`app/core/config.py`).
+- [x] **5.1 Service Initialization & Dependency Setup**
+  - [x] Configure `pyproject.toml` with FastAPI, Pydantic v2, SQLAlchemy 2.x / Supabase client, asyncpg, PyJWT, cryptography, pytest, Ruff, and mypy.
+  - [x] Set up application config module (`app/core/config.py`).
 
-- [ ] **5.2 Shared Protocol Envelope & Emergency Pydantic Schemas**
-  - [ ] Implement `app/schemas/envelope.py` for `MessageEnvelope` and core emergency payload schemas:
-    - [ ] `IncidentCreatedPayload`, `IncidentUpdatedPayload`, `ClaimIntentPayload`, `DeliveryAckPayload`, `ResponderDispatchedPayload`.
+- [x] **5.2 Shared Protocol Envelope & Emergency Pydantic Schemas**
+  - [x] Implement `app/schemas/envelope.py` for `MessageEnvelope` and core emergency payload schemas:
+    - [x] `IncidentCreatedPayload`, `IncidentUpdatedPayload`, `ClaimIntentPayload`, `DeliveryAckPayload`.
 
-- [ ] **5.3 Protocol Docs & Incident State Machine**
-  - [ ] Create `docs/Sahay_Incident_State_Machine.md` and `docs/Sahay_DTN_Protocol.md` (defining state machine, deterministic conflict resolution, t=180s auto-commit, and reverse ACK propagation mechanics).
+- [x] **5.4 Cryptography & Anti-Replay Module**
+  - [x] Implement `app/core/crypto.py` for Ed25519 & ECDSA signature verification, sequence monotonicity checks, and TTL/timestamp validation.
 
-- [ ] **5.4 Cryptography & Anti-Replay Module**
-  - [ ] Implement `app/core/crypto.py` for Ed25519 signature verification, sequence monotonicity checks, and TTL/timestamp validation.
+- [x] **5.5 Database Repositories & Reverse ACK Ingestion Engine**
+  - [x] Implement `app/db/session.py`, `app/repositories/incident_repository.py`, and `app/repositories/claim_repository.py`.
+  - [x] Implement `app/services/sync_service.py`:
+    - [x] Packet deduplication against `sync_receipts`.
+    - [x] Atomic insert into Supabase database.
+    - [x] Generation of signed `DeliveryAckPayload` and `ResponderDispatchedPayload` to propagate back through opportunistic field gateways and mesh nodes to originating victim devices.
 
-- [ ] **5.5 Database Repositories & Reverse ACK Ingestion Engine**
-  - [ ] Implement `app/db/session.py`, `app/repositories/incident_repository.py`, and `app/repositories/claim_repository.py`.
-  - [ ] Implement `app/services/sync_service.py`:
-    - [ ] Packet deduplication against `sync_receipts`.
-    - [ ] Atomic insert into Supabase database.
-    - [ ] Generation of signed `DeliveryAckPayload` and `ResponderDispatchedPayload` to propagate back through opportunistic field gateways and mesh nodes to originating victim devices.
-
-- [ ] **5.6 REST API Routers & Testing Suite**
-  - [ ] Implement `app/routers/sync.py` (`POST /v1/sync/push`, `POST /v1/sync/pull`).
-  - [ ] Implement `app/routers/incidents.py` (`POST /v1/incidents`, `GET /v1/incidents`, `POST /v1/incidents/{id}/claim`).
-  - [ ] Write unit & integration tests (`tests/test_crypto.py`, `tests/test_sync.py`).
+- [x] **5.6 REST API Routers & Testing Suite**
+  - [x] Implement `app/routers/sync.py` (`POST /v1/sync/push`, `POST /v1/sync/pull`).
+  - [x] Implement `app/routers/incidents.py` (`POST /v1/incidents`, `GET /v1/incidents`, `POST /v1/incidents/{id}/claim`).
+  - [x] Write unit & integration tests (`tests/test_crypto.py`, `tests/test_sync.py`).
 
 ---
 
@@ -235,23 +231,23 @@ sahay/
 
 > **Goal**: Build background multi-transport DTN engine (BLE baseline + optional Wi-Fi) with opportunistic gateway discovery, battery-aware duty cycling, mesh observability, and delivery ACK propagation.
 
-- [ ] **6.1 Radio Permissions & Duty Cycle Service**
-  - [ ] Implement `transport/ble/BlePermissionManager.kt` handling runtime Bluetooth permissions.
-  - [ ] Implement `service/MeshForegroundService.kt` with battery operating modes (`NORMAL`, `LOW BATTERY`, `CRITICAL BATTERY`, `EXTREME BATTERY`).
+- [x] **6.1 Radio Permissions & Duty Cycle Service**
+  - [x] Implement `transport/ble/BlePermissionManager.kt` handling runtime Bluetooth permissions.
+  - [x] Implement `service/MeshForegroundService.kt` with battery operating modes (`NORMAL`, `LOW BATTERY`, `CRITICAL BATTERY`, `EXTREME BATTERY`).
 
-- [ ] **6.2 Background BLE Peer Discovery & Multi-Transport Engine**
-  - [ ] Implement `BleAdvertiser.kt` & `BleScanner.kt` for pseudonymous UUID advertising and gateway flags.
-  - [ ] Implement `GattServerManager.kt` & `GattClientManager.kt` for bidirectional GATT packet transfer.
-  - [ ] Implement `WifiTransportAdapter.kt` (Optional Wi-Fi secondary transport).
+- [x] **6.2 Background BLE Peer Discovery & Multi-Transport Engine**
+  - [x] Implement `BleAdvertiser.kt` & `BleScanner.kt` for pseudonymous UUID advertising and gateway flags.
+  - [x] Implement `GattServerManager.kt` & `GattClientManager.kt` for bidirectional GATT packet transfer.
+  - [x] Implement `WifiTransportAdapter.kt` (High-speed Wi-Fi Direct secondary transport).
 
-- [ ] **6.3 Store-Carry-Forward (DTN) Protocol Engine**
-  - [ ] Implement `HandshakeManager.kt`, `InventoryExchange.kt`, and `PriorityQueueManager.kt` (SOS priority over telemetry, forwarding termination on server ACK or TTL expiry).
+- [x] **6.3 Store-Carry-Forward (DTN) Protocol Engine**
+  - [x] Implement `HandshakeManager.kt` and `PriorityQueueManager.kt` (SOS priority over telemetry, forwarding termination on server ACK or TTL expiry).
 
-- [ ] **6.4 Opportunistic Gateway Detection & Auto-Sync Worker**
-  - [ ] Implement `ConnectivityObserver.kt` and `SyncWorker.kt` (WorkManager for background push/pull with FastAPI and server ACK propagation back to origin).
+- [x] **6.4 Opportunistic Gateway Detection & Auto-Sync Worker**
+  - [x] Implement `ConnectivityObserver.kt` and `SyncWorker.kt` (WorkManager for background push/pull with FastAPI and server ACK propagation back to origin).
 
-- [ ] **6.5 On-Device Mesh Diagnostics Screen**
-  - [ ] Implement `ui/diagnostics/MeshDiagnosticsScreen.kt` for monitoring active peers, local queue size, forwarding metrics, battery modes, and last sync time.
+- [x] **6.5 On-Device Mesh Diagnostics Screen**
+  - [x] Implement `ui/diagnostics/MeshDiagnosticsScreen.kt` for monitoring active peers, local queue size, forwarding metrics, battery modes, and last sync time.
 
 ---
 

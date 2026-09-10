@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Sahay - Local P2P Chat</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-tint": "#0053db",
+                        "on-secondary-fixed-variant": "#3323cc",
+                        "on-secondary-container": "#fffbff",
+                        "tertiary": "#006242",
+                        "on-primary-fixed-variant": "#003ea8",
+                        "on-secondary-fixed": "#0f0069",
+                        "error-container": "#ffdad6",
+                        "primary-container": "#2563eb",
+                        "surface-dim": "#d9dadb",
+                        "primary": "#004ac6",
+                        "on-primary-fixed": "#00174b",
+                        "on-primary": "#ffffff",
+                        "on-secondary": "#ffffff",
+                        "secondary-fixed": "#e2dfff",
+                        "inverse-on-surface": "#f0f1f2",
+                        "tertiary-fixed-dim": "#4edea3",
+                        "on-primary-container": "#eeefff",
+                        "error": "#ba1a1a",
+                        "secondary": "#4b41e1",
+                        "surface-container-low": "#f3f4f5",
+                        "on-surface-variant": "#434655",
+                        "surface": "#f8f9fa",
+                        "tertiary-container": "#007d55",
+                        "on-error": "#ffffff",
+                        "surface-variant": "#e1e3e4",
+                        "on-tertiary-fixed-variant": "#005236",
+                        "primary-fixed-dim": "#b4c5ff",
+                        "inverse-surface": "#2e3132",
+                        "on-surface": "#191c1d",
+                        "outline": "#737686",
+                        "primary-fixed": "#dbe1ff",
+                        "on-error-container": "#93000a",
+                        "secondary-fixed-dim": "#c3c0ff",
+                        "on-tertiary-container": "#bdffdb",
+                        "on-tertiary-fixed": "#002113",
+                        "surface-container-highest": "#e1e3e4",
+                        "surface-bright": "#f8f9fa",
+                        "inverse-primary": "#b4c5ff",
+                        "on-tertiary": "#ffffff",
+                        "surface-container-high": "#e7e8e9",
+                        "on-background": "#191c1d",
+                        "secondary-container": "#645efb",
+                        "surface-container": "#edeeef",
+                        "surface-container-lowest": "#ffffff",
+                        "background": "#f8f9fa",
+                        "tertiary-fixed": "#6ffbbe",
+                        "outline-variant": "#c3c6d7"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "container-max": "1200px",
+                        "unit": "4px",
+                        "margin-mobile": "16px",
+                        "margin-desktop": "32px",
+                        "gutter": "16px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Inter"],
+                        "status-code": ["JetBrains Mono"],
+                        "body-lg": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "label-caps": ["JetBrains Mono"],
+                        "headline-sm": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "body-md": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "status-code": ["13px", { "lineHeight": "18px", "fontWeight": "500" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "headline-lg-mobile": ["28px", { "lineHeight": "36px", "fontWeight": "700" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+        .code-font { font-family: 'JetBrains Mono', monospace; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .material-symbols-outlined[data-weight="fill"] { font-variation-settings: 'FILL' 1; }
+        
+        /* Custom scrollbar for chat area */
+        .chat-scroll::-webkit-scrollbar { width: 6px; }
+        .chat-scroll::-webkit-scrollbar-track { background: transparent; }
+        .chat-scroll::-webkit-scrollbar-thumb { background-color: #c3c6d7; border-radius: 20px; }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background h-screen flex flex-col overflow-hidden">
+<!-- TopAppBar -->
+<header class="docked full-width top-0 border-b border-outline-variant bg-surface/90 backdrop-blur-md flex justify-between items-center w-full px-margin-mobile h-14 z-50">
+<div class="flex items-center gap-2">
+<button class="text-on-surface-variant hover:bg-surface-container-high transition-colors p-2 rounded-full flex items-center justify-center opacity-80 scale-95 transition-all">
+<span class="material-symbols-outlined" data-icon="arrow_back">arrow_back</span>
+</button>
+<div class="flex flex-col">
+<h1 class="font-headline-sm text-headline-sm text-surface-tint font-bold">Node_Alpha_7</h1>
+<div class="flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-tertiary-container"></span>
+<span class="font-status-code text-status-code text-on-surface-variant">Connected via Wi-Fi Direct</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<button class="text-on-surface-variant hover:bg-surface-container-high transition-colors p-2 rounded-full flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="sensors">sensors</span>
+</button>
+<button class="text-on-surface-variant hover:bg-surface-container-high transition-colors p-2 rounded-full flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="more_vert">more_vert</span>
+</button>
+</div>
+</header>
+<!-- Main Chat Canvas -->
+<main class="flex-1 overflow-y-auto chat-scroll p-margin-mobile flex flex-col gap-4 pb-24 md:pb-6 relative bg-surface-container-low">
+<!-- System Message -->
+<div class="flex justify-center w-full my-2">
+<div class="bg-surface-variant text-on-surface-variant font-status-code text-status-code px-3 py-1 rounded-full text-xs">
+                Connection established. P2P link stable.
+            </div>
+</div>
+<!-- Incoming Message -->
+<div class="flex flex-col items-start max-w-[85%] self-start gap-1">
+<div class="bg-surface text-on-surface p-3 rounded-2xl rounded-tl-sm border border-outline-variant shadow-sm relative">
+<p class="font-body-md text-body-md">Hey, did you get the latest sensor readings from sector 4?</p>
+</div>
+<span class="font-status-code text-[11px] text-outline ml-1">10:42 AM</span>
+</div>
+<!-- Outgoing Message -->
+<div class="flex flex-col items-end max-w-[85%] self-end gap-1">
+<div class="bg-primary-container text-on-primary-container p-3 rounded-2xl rounded-tr-sm shadow-sm relative">
+<p class="font-body-md text-body-md">Yes, downloading them now. Latency is a bit high though.</p>
+</div>
+<div class="flex items-center gap-1 mr-1">
+<span class="font-status-code text-[11px] text-outline">10:45 AM</span>
+<span class="material-symbols-outlined text-[14px] text-tertiary-container" data-icon="done_all">done_all</span>
+</div>
+</div>
+<!-- Outgoing File Transfer -->
+<div class="flex flex-col items-end max-w-[85%] self-end gap-1 w-full md:w-2/3 lg:w-1/2">
+<div class="bg-primary-container text-on-primary-container p-3 rounded-2xl rounded-tr-sm shadow-sm w-full flex flex-col gap-3">
+<div class="flex items-center gap-3">
+<div class="bg-surface-tint/20 p-2 rounded-lg text-primary">
+<span class="material-symbols-outlined" data-icon="insert_drive_file" data-weight="fill">insert_drive_file</span>
+</div>
+<div class="flex-1 overflow-hidden">
+<p class="font-label-caps text-label-caps truncate font-bold">sector4_data_dump.csv</p>
+<p class="font-status-code text-[11px] opacity-80">4.2 MB • Wi-Fi Direct</p>
+</div>
+</div>
+<!-- Progress Bar -->
+<div class="w-full bg-surface-tint/20 rounded-full h-1 overflow-hidden">
+<div class="bg-on-primary-container h-full rounded-full w-[45%]"></div>
+</div>
+<div class="flex justify-between items-center text-[11px] font-status-code">
+<span>Sending... 45%</span>
+<button class="hover:text-error-container transition-colors">Cancel</button>
+</div>
+</div>
+<div class="flex items-center gap-1 mr-1">
+<span class="font-status-code text-[11px] text-outline">10:46 AM</span>
+<span class="material-symbols-outlined text-[14px] text-outline" data-icon="sync">sync</span>
+</div>
+</div>
+</main>
+<!-- Input Area -->
+<footer class="bg-surface border-t border-outline-variant p-2 md:p-4 fixed md:relative bottom-0 left-0 w-full z-40 pb-safe pb-[72px] md:pb-4">
+<div class="max-w-screen-md mx-auto flex items-end gap-2 bg-surface-container-low rounded-2xl p-1 border border-outline focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-all">
+<button class="p-2 text-on-surface-variant hover:text-primary transition-colors flex-shrink-0" title="Send File">
+<span class="material-symbols-outlined" data-icon="attach_file">attach_file</span>
+</button>
+<textarea class="w-full bg-transparent border-none focus:ring-0 resize-none max-h-32 py-2 font-body-md text-body-md text-on-surface placeholder-on-surface-variant/50" placeholder="Type a message..." rows="1" style="min-height: 40px;"></textarea>
+<button class="p-2 text-on-primary bg-primary rounded-xl hover:bg-surface-tint transition-colors flex-shrink-0 mb-0.5 mr-0.5">
+<span class="material-symbols-outlined" data-icon="send" data-weight="fill">send</span>
+</button>
+</div>
+</footer>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-2 pb-safe bg-surface/95 border-t border-outline-variant">
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors px-5 py-1" href="#">
+<span class="material-symbols-outlined" data-icon="radar">radar</span>
+<span class="font-label-caps text-label-caps mt-1 text-[10px]">Discovery</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-secondary-container text-on-secondary-container rounded-full px-5 py-1 scale-90 duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="chat_bubble" data-weight="fill">chat_bubble</span>
+<span class="font-label-caps text-label-caps mt-1 text-[10px]">Chats</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors px-5 py-1" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-label-caps text-label-caps mt-1 text-[10px]">Settings</span>
+</a>
+</nav>
+<script>
+        // Simple auto-resize for textarea
+        const textarea = document.querySelector('textarea');
+        textarea.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+        });
+    </script>
+</body></html>
