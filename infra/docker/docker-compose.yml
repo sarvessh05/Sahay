@@ -1,0 +1,59 @@
+version: "3.8"
+
+services:
+  api:
+    build:
+      context: ../../services/api
+      dockerfile: Dockerfile
+    container_name: sahay-api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - PROJECT_NAME=Sahay Coordination Gateway
+      - API_V1_STR=/v1
+      - DATABASE_URL=postgresql+asyncpg://postgres:postgres@db:5432/sahay
+      - REDIS_URL=redis://redis:6379/0
+      - SUPABASE_URL=http://localhost:54321
+      - SUPABASE_ANON_KEY=mock-anon-key-local
+      - SUPABASE_SERVICE_ROLE_KEY=mock-service-role-key-local
+    depends_on:
+      - db
+      - redis
+    networks:
+      - sahay-network
+
+  db:
+    image: postgis/postgis:15-3.3
+    container_name: sahay-db
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=sahay
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ../supabase/migrations:/docker-entrypoint-initdb.d
+    networks:
+      - sahay-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: sahay-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    networks:
+      - sahay-network
+
+networks:
+  sahay-network:
+    driver: bridge
+
+volumes:
+  pgdata:
+  redisdata:

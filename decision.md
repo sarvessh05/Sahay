@@ -226,3 +226,63 @@ This document records key decisions made during the development of the **Sahay A
   2. **Life-Saving Protection for Responders**: Ensures first responders in danger can broadcast an urgent SOS alert without needing to log out or switch personas.
   3. **Universal Instant SOS Access (<1s Response)**: The persistent SOS FAB guarantees that an emergency call is always 1 tap away regardless of where the user is in the app hierarchy.
 
+---
+
+### Decision 017: Deterministic Priority Queue Ordering for Emergency SOS Packets
+- **Date**: 24 September 2026
+- **Status**: Approved
+- **Context**: Bandwidth on BLE mesh channels is severely constrained (MTU ~512 bytes). When hundreds of packets contend for radio transmission, non-urgent telemetry could choke life-saving SOS requests.
+- **Decision**: Implement strict 5-tier integer priority queueing in `PriorityQueueManager`:
+  - Priority 0: `INCIDENT_CREATED` (SOS alerts)
+  - Priority 1: `TRIAGE_UPDATED` (Victim count / injury condition changes)
+  - Priority 2: `CLAIM_INTENT` (Responder dispatches)
+  - Priority 3: `DELIVERY_ACK` (Reverse receipts)
+  - Priority 4: Background Telemetry / Pings
+- **Why this step was taken**:
+  - Ensures critical distress alerts preempt all other traffic across mesh hops.
+
+---
+
+### Decision 018: In-Memory Simulated Mesh Topology for Multi-Hop DTN Testing
+- **Date**: 29 September 2026
+- **Status**: Approved
+- **Context**: Testing complex multi-hop Delay-Tolerant Networking scenarios (such as 3-node store-carry-forward relays, network partitions across valleys, and reverse ACK propagation) on physical phones requires 5+ hardware devices and physical movement.
+- **Decision**: Build an in-memory simulated mesh node test harness in Kotlin (`MultiNodeMeshIntegrationTest.kt` and `NetworkPartitionScenarioTest.kt`).
+- **Why this step was taken**:
+  - Enables instant, automated regression testing of multi-hop propagation, deduplication, TTL decrements, and partition healing directly in standard JVM test runners with 100% repeatability.
+
+---
+
+### Decision 019: MapLibre GL JS + PostGIS Spatial Clustering for Incident Command
+- **Date**: 29 September 2026
+- **Status**: Approved
+- **Context**: Incident commanders managing natural disasters need immediate visual clarity of incident clusters rather than thousands of overlapping map pins.
+- **Decision**: Implement client-side and PostGIS spatial clustering with a ~100m proximity threshold in `DisasterMap.tsx` using MapLibre GL JS.
+- **Why this step was taken**:
+  - Provides instant situational triage for commanders while eliminating map rendering lag during mass casualty events.
+
+---
+
+### Decision 020: Standalone Containerization & Prometheus Metrics Exposure for Coordination Gateways
+- **Date**: 29 September 2026
+- **Status**: Approved
+- **Context**: Coordination gateways must deploy rapidly at edge disaster recovery command posts (e.g. mobile van edge servers) with zero manual environment configuration and real-time observability of incoming mesh traffic.
+- **Decision**: Provide multi-service Docker Compose orchestration (`infra/docker/docker-compose.yml`) pairing FastAPI, PostGIS, and Redis, alongside native Prometheus metrics exposition (`/metrics`).
+- **Why this step was taken**:
+  - Allows single-command edge deployment (`docker compose up`) during disaster mobilization while granting continuous observability into envelope throughput and reverse ACK propagation latencies.
+
+---
+
+### Decision 021: Two-Tier Versioning Architecture (V1: Complete Software Baseline vs V2: Physical Hardware & Field Deployment)
+- **Date**: 29 September 2026
+- **Status**: Approved
+- **Context**: Developing an offline mesh emergency system requires separating software architecture/contract validation from physical multi-phone radio hardware deployment.
+- **Decision**: Formally divide the project roadmap into two distinct versions:
+  - **Version 1.0 (Foundation & Complete Simulation Baseline)**: Completed across Phases 0–8 (Stitch UI, Room persistence, Keystore Ed25519 signing, FastAPI backend, React MapLibre dashboard, in-memory multi-node mesh test harness, threat model, Docker, and CI/CD).
+  - **Version 2.0 (Physical Hardware Radios & Cloud Realtime Convergence)**: Encompassing Phases 9–13 (Runtime Android 12-14 multi-permission prompts on boot, starting `MeshForegroundService` on launch, physical over-the-air BLE GATT exchanges between 2+ phones, dynamic gateway URLs, and live Supabase Realtime WebSocket streaming for the Command Dashboard).
+- **Why this step was taken**:
+  - Ensures clean architectural boundaries, milestone accountability, and a structured step-by-step path to physical hardware field testing.
+
+
+
+

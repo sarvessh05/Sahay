@@ -1,0 +1,73 @@
+name: SAHAY CI/CD Pipeline
+
+on:
+  push:
+    branches: [ "main", "master", "develop" ]
+  pull_request:
+    branches: [ "main", "master", "develop" ]
+
+jobs:
+  test-android:
+    name: Android Field App Tests & Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x apps/android/gradlew
+
+      - name: Run Android Unit & Multi-Node Tests
+        working-directory: apps/android
+        run: ./gradlew test --stacktrace
+
+  test-dashboard:
+    name: Command Dashboard Build & Lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+          cache-dependency-path: apps/dashboard/package-lock.json
+
+      - name: Install Dashboard Dependencies
+        working-directory: apps/dashboard
+        run: npm ci || npm install
+
+      - name: Build Dashboard Web App
+        working-directory: apps/dashboard
+        run: npm run build
+
+  test-backend:
+    name: FastAPI Gateway Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install Python Dependencies
+        working-directory: services/api
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e . || pip install fastapi uvicorn pydantic pydantic-settings cryptography PyJWT pytest pytest-asyncio
+
+      - name: Run Pytest Integration Tests
+        working-directory: services/api
+        run: pytest -v

@@ -1,7 +1,8 @@
 import logging
-from fastapi import FastAPI
+from fastapi import FastAPI, Response
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
+from app.core.telemetry import PrometheusMiddleware, metrics_registry
 from app.routers import sync, incidents
 
 logging.basicConfig(
@@ -14,6 +15,8 @@ app = FastAPI(
     openapi_url=f"{settings.API_V1_STR}/openapi.json",
     docs_url="/docs"
 )
+
+app.add_middleware(PrometheusMiddleware)
 
 app.add_middleware(
     CORSMiddleware,
@@ -34,6 +37,14 @@ async def health_check():
         "version": "1.0.0"
     }
 
+@app.get("/metrics", tags=["Observability & Telemetry"])
+async def get_metrics():
+    return Response(
+        content=metrics_registry.generate_prometheus_metrics(),
+        media_type="text/plain"
+    )
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run("app.main:app", host="0.0.0.0", port=8000, reload=True)
+
