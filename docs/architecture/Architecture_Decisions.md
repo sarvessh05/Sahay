@@ -14,8 +14,8 @@ Sahay is an offline-first emergency communication and response coordination plat
 
 ```text
 ┌──────────────────────────────────────────────────────────┐
-│              Command Center Dashboard (Web UI)            │
-│         React + TypeScript + Vite + Tailwind + MapLibre   │
+│              Command Center Dashboard (Web UI)           │
+│         React + TypeScript + Vite + Tailwind + MapLibre  │
 │            (Prototypes built in Lovable -> Monorepo)     │
 └───────────────▲──────────────────────────────▲───────────┘
                 │                              │
@@ -24,16 +24,16 @@ Sahay is an offline-first emergency communication and response coordination plat
                 │                              │
 ┌───────────────┴──────────────────────────────┴───────────┐
 │                    Supabase Backend                      │
-│      PostgreSQL DB (PostGIS) • Auth & RLS • Realtime      │
+│      PostgreSQL DB (PostGIS) • Auth & RLS • Realtime     │
 └──────────────────────────────▲───────────────────────────┘
                                │ Database Inserts / Writes
 ┌──────────────────────────────┴───────────────────────────┐
 │             FastAPI Gateway & Sync Service               │
 │       (Python 3.14 • Pydantic v2 • Sync Endpoints)       │
 │  - Verifies device signatures & monotonic sequence IDs   │
-│  - Deduplicates DTN store-carry-forward packets           │
-│  - Reconciles offline claim conflict intents              │
-│  - Generates server delivery ACK bundles                  │
+│  - Deduplicates DTN store-carry-forward packets          │
+│  - Reconciles offline claim conflict intents             │
+│  - Generates server delivery ACK bundles                 │
 └──────────────────────────────▲───────────────────────────┘
                                │ Opportunistic Gateway HTTP Upload
 ┌──────────────────────────────┴───────────────────────────┐

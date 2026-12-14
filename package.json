@@ -2,7 +2,7 @@
   "name": "sahay-monorepo",
   "version": "0.1.0",
   "private": true,
-  "description": "Sahay — Offline-First Emergency Communication & Response Coordination Platform",
+  "description": "Sahay - Offline-First Emergency Communication & Response Coordination Platform",
   "workspaces": [
     "apps/*",
     "packages/*"
@@ -21,6 +21,9 @@
     "fastapi",
     "android"
   ],
-  "author": "Sahay Team",
-  "license": "MIT"
+  "author": {
+    "name": "Ghotekar Sarvesh Bhusan",
+    "url": "https://sarveshghotekar.in"
+  },
+  "license": "Apache-2.0"
 }

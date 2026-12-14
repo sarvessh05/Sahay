@@ -2,7 +2,9 @@
 name = "sahay-api"
 version = "0.1.0"
 description = "Sahay FastAPI Coordination Gateway & DTN Protocol Backend"
-readme = "README.md"
+readme = "../../README.md"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Ghotekar Sarvesh Bhusan" }]
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.115.0",
@@ -25,6 +27,9 @@ dev = [
     "mypy>=1.10.0",
 ]
 
+[project.urls]
+Homepage = "https://sarveshghotekar.in"
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
@@ -32,3 +37,4 @@ build-backend = "hatchling.build"
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
+pythonpath = ["."]
